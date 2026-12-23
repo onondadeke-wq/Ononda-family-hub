@@ -1,10 +1,9 @@
-// Paste the settings from Firebase console > Project settings > Your apps > Web app.
-// These values are not secrets. Access is protected by the Firestore rules and Google sign-in.
+// Firebase web app settings. These values are not secrets: access is protected by Google sign-in and the Firestore rules.
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE.firebaseapp.com",
-  projectId: "PASTE_HERE",
-  storageBucket: "PASTE_HERE.appspot.com",
-  messagingSenderId: "PASTE_HERE",
-  appId: "PASTE_HERE"
+  apiKey: "AIzaSyDqMMXwsYXVYUMjS8Nc5sXva30XzRLyjIE",
+  authDomain: "ononda-family-hub.firebaseapp.com",
+  projectId: "ononda-family-hub",
+  storageBucket: "ononda-family-hub.firebasestorage.app",
+  messagingSenderId: "357202854809",
+  appId: "1:357202854809:web:54ab51851a5ae5e7198908"
 };
