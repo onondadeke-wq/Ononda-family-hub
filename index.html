@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f6fe4"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>html{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Ononda Family Hub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: sunny hero card, rounded emoji tabs, pastel stat tiles, big friendly buttons; one colour per item kind */
+:root{--bg:#eef6ff;--card:#fff;--ink:#1d2b4a;--mute:#5a6b8c;--line:#d6e3f5;--acc:#2f6fe4;--accw:#fff;--bad:#d1372a;--ok:#16854f;--warn:#a85d00;--soft:#e7f0ff;--hero:#ffd24a;--heroink:#2b2200;
+--t1:#e1ecff;--t2:#ffe8e1;--t3:#def6e9;--t4:#fff1cc;--t5:#eee4ff;--t6:#d9f3f3;
+--k-bill:#2f6fe4;--k-credit:#8e5bd8;--k-fine:#e5533d;--k-event:#1fa971;--k-renewal:#f08a00;--k-chore:#14a3a3;
+--fd:Fredoka,ui-rounded,Nunito,system-ui,sans-serif;--fb:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a2e;--card:#18253f;--ink:#eaf0ff;--mute:#9fb0d0;--line:#2b3d63;--acc:#6aa0ff;--accw:#0a1428;--bad:#ff8f84;--ok:#5fdc9a;--warn:#f2b84d;--soft:#1f3150;--hero:#5a4510;--heroink:#fff3c4;--t1:#1d3358;--t2:#4a2a28;--t3:#1c4231;--t4:#4a3d17;--t5:#35294f;--t6:#1b4343;--k-bill:#6aa0ff;--k-credit:#b79ce6;--k-fine:#ff8f7d;--k-event:#5fdc9a;--k-renewal:#f2a93b;--k-chore:#4fd1d1;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a2e;--card:#18253f;--ink:#eaf0ff;--mute:#9fb0d0;--line:#2b3d63;--acc:#6aa0ff;--accw:#0a1428;--bad:#ff8f84;--ok:#5fdc9a;--warn:#f2b84d;--soft:#1f3150;--hero:#5a4510;--heroink:#fff3c4;--t1:#1d3358;--t2:#4a2a28;--t3:#1c4231;--t4:#4a3d17;--t5:#35294f;--t6:#1b4343;--k-bill:#6aa0ff;--k-credit:#b79ce6;--k-fine:#ff8f7d;--k-event:#5fdc9a;--k-renewal:#f2a93b;--k-chore:#4fd1d1;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb)}
+main{max-width:980px;margin:0 auto;padding-block:16px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{background:var(--hero);color:var(--heroink);border-radius:24px;padding:18px 20px;margin-bottom:14px}
+.hero h1{font:600 28px/1.15 var(--fd);margin:0 0 4px}.hero p{margin:0;font-size:15px}
+h2{font:600 18px var(--fd);margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+.shell{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}
+.content{min-width:0}
+.side{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));min-width:0}
+.menubtn{display:none;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border:2px solid var(--acc);background:var(--card);color:var(--ink);border-radius:16px;font:600 16px var(--fb);cursor:pointer}
+nav{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 24px);overflow-y:auto}
+nav button{width:100%;text-align:left;padding:10px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:600 15px var(--fb);cursor:pointer}
+nav button.on{background:var(--acc);color:var(--accw);border-color:var(--acc)}
+@media(max-width:759px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static}.menubtn{display:flex}nav{display:none;margin-top:8px;max-height:none}nav.open{display:flex}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--t1);border-radius:20px;padding:14px;min-width:0}
+.stat:nth-child(6n+2){background:var(--t2)}.stat:nth-child(6n+3){background:var(--t3)}.stat:nth-child(6n+4){background:var(--t4)}.stat:nth-child(6n+5){background:var(--t5)}.stat:nth-child(6n+6){background:var(--t6)}
+.stat small{color:var(--ink);opacity:.75;display:block;font-weight:600}.stat b{font:600 24px var(--fd);font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:2px dashed var(--line)}
+.row:last-child{border-bottom:0}.row>*{min-width:0}small{color:var(--mute)}.amt{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.when{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.late{color:var(--bad);font-weight:700}.paid{color:var(--ok)}
+button.b,.acts button,a.b{padding:9px 15px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--fb);cursor:pointer;text-decoration:none;display:inline-block}
+button.p{background:var(--acc);color:var(--accw);border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:13px;font-weight:600;color:var(--mute);gap:4px;min-width:0}
+input,select{padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;min-width:0;width:100%}
+input.mini{width:110px;padding:8px 10px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok);border-radius:999px}.bar i.over{background:var(--bad)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;border:2px solid var(--line);background:var(--soft);color:var(--ink)}
+.pill.bad{color:var(--bad);border-color:var(--bad)}.pill.warn{color:var(--warn);border-color:var(--warn)}.pill.ok{color:var(--ok);border-color:var(--ok)}
+.steps{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.steps span{font-size:12px;padding:2px 9px;border-radius:999px;border:2px solid var(--line);color:var(--mute)}.steps span.on{background:var(--acc);color:var(--accw);border-color:var(--acc);font-weight:700}
+.hide{display:none}.empty{color:var(--mute);padding:6px 0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;background:var(--k-chore)}
+.k-bill{background:var(--k-bill)}.k-credit{background:var(--k-credit)}.k-fine{background:var(--k-fine)}.k-event{background:var(--k-event)}.k-renewal{background:var(--k-renewal)}.k-chore{background:var(--k-chore)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .h{font-size:12px;font-weight:700;color:var(--mute);text-align:center}
+.day{min-height:58px;padding:5px 6px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:inherit;font-size:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}
+.day.out{visibility:hidden}.day.sel{border-color:var(--acc);background:var(--soft)}.day.now b{background:var(--acc);color:var(--accw);border-radius:999px;padding:0 6px;align-self:flex-start}
+.dots{display:flex;gap:3px;flex-wrap:wrap}.dots i{width:9px;height:9px;border-radius:50%}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-family:var(--fd);font-size:18px}
+.msg{font-size:14px;margin-top:8px}.msg.err{color:var(--bad)}
+pre.mail{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:14px;font:14px/1.45 var(--fb);max-height:260px;overflow:auto;margin:8px 0}
+#note{background:var(--t4);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#login .box{max-width:360px;text-align:center;background:var(--card);border-radius:24px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+#login h2{font-family:var(--fd);margin:0 0 8px}#loginmsg{color:var(--bad);margin:12px 0 0}
+.who{margin:8px 0 0;font-size:.85rem}
+</style>
+</head><body>
+<div id="login" hidden><div class="box"><h2>🏡 Ononda Family Hub</h2><p>Sign in with your Google account to open the family hub.</p><button class="b p" id="gbtn" type="button">Sign in with Google</button><p id="loginmsg" role="alert"></p></div></div>
+<main>
+<header class="hero"><h1>🏡 Ononda Family Hub</h1><p>Bills, plans and lists for the whole family, shared by both parents. Changes show up for everyone as they happen.</p><p class="who"><span id="who"></span><button class="b" id="out" type="button">Sign out</button></p></header>
+<div id="note" class="hide"></div>
+<div class="shell"><div class="side"><button class="menubtn" id="menubtn" data-a="menu" aria-expanded="false" aria-controls="nav"><span id="curtab"></span><span aria-hidden="true">▾</span></button><nav id="nav"></nav></div>
+
+<div class="content">
+<section id="p-overview">
+ <div class="grid" id="stats"></div>
+ <div class="card"><h2>Needs attention</h2><div id="attn"></div></div>
+ <div class="card"><h2>Credit and loans</h2><div id="ov-credit"></div></div>
+ <div class="card"><h2>Fines and tickets</h2><div id="ov-fines"></div></div>
+</section>
+
+<section id="p-calendar" class="hide">
+ <div class="card"><h2>Add an appointment or event</h2><div id="form-events"></div></div>
+ <div class="card"><div class="calh"><button class="b" data-a="prev">&larr; Prev</button><b id="calt"></b><span class="btns"><button class="b" data-a="todaycal">Today</button><button class="b" data-a="next">Next &rarr;</button></span></div><div class="cal" id="cal"></div></div>
+ <div class="card"><h2 id="dayt"></h2><div id="dayl"></div></div>
+ <div class="card"><h2>This month</h2><div id="monl"></div></div>
+</section>
+
+<section id="p-bills" class="hide"><div class="card"><div id="form-bills"></div></div><div class="card" id="l-bills"></div></section>
+<section id="p-credit" class="hide"><div class="card"><h2>Add credit, loan or debt</h2><div id="form-credit"></div></div><div class="card" id="l-credit"></div></section>
+<section id="p-fines" class="hide"><div class="card"><h2>Add a parking ticket or fine</h2><div id="form-fines"></div></div><div class="card" id="l-fines"></div></section>
+<section id="p-renewals" class="hide"><div class="card"><h2>Add a renewal</h2><div id="form-renewals"></div></div><div class="card" id="l-renewals"></div></section>
+<section id="p-goals" class="hide"><div class="card"><h2>Add a savings goal</h2><div id="form-goals"></div></div><div class="card" id="l-goals"></div></section>
+<section id="p-chores" class="hide"><div class="card"><h2>Add a chore or task</h2><div id="form-chores"></div></div><div class="card" id="l-chores"></div></section>
+
+<section id="p-shopping" class="hide"><div class="card"><h2>Add to the shopping list</h2><div id="form-shopping"></div></div><div class="card"><div class="btns" style="margin-bottom:8px"><button class="b" data-a="clearbought">Clear bought items</button></div><div id="l-shopping"></div></div></section>
+<section id="p-contacts" class="hide">
+ <div class="card"><h2>Essential numbers (UK)</h2>
+  <div class="row"><div><b>999</b><br><small>Police, fire, ambulance. Emergencies only.</small></div></div>
+  <div class="row"><div><b>111</b><br><small>NHS, urgent medical advice that is not an emergency.</small></div></div>
+  <div class="row"><div><b>101</b><br><small>Police, non-emergency.</small></div></div>
+  <div class="row"><div><b>105</b><br><small>Power cut, reports and updates.</small></div></div>
+  <div class="row"><div><b>0800 111 999</b><br><small>National Gas Emergency line, if you smell gas.</small></div></div></div>
+ <div class="card"><h2>Add a contact</h2><div id="form-contacts"></div></div><div class="card" id="l-contacts"></div></section>
+<section id="p-documents" class="hide"><div class="card"><h2>Add a document</h2><p class="sub">Note where each document is kept, or paste a link to it in your cloud storage. Expiry dates appear in the calendar and the reminder emails.</p><div id="form-documents"></div></div><div class="card" id="l-documents"></div></section>
+<section id="p-home" class="hide"><div class="card"><h2>Smart home</h2><p class="sub">Lights, the Ring doorbell and Alexa are controlled in their own apps. This page cannot switch lights or show the doorbell camera. Use it as your device list, with shortcuts to the right app.</p><div class="btns"><a class="b" href="https://alexa.amazon.co.uk" target="_blank" rel="noopener">Alexa</a><a class="b" href="https://ring.com" target="_blank" rel="noopener">Ring</a></div></div><div class="card"><h2>Add a device</h2><div id="form-devices"></div></div><div class="card" id="l-devices"></div></section>
+
+<section id="p-plan" class="hide">
+ <div class="card"><h2>Next 6 months</h2><div id="months"></div></div>
+ <div class="card"><h2>Planned payments, next 90 days</h2><div id="future"></div></div>
+</section>
+
+<section id="p-reminders" class="hide">
+ <div class="card"><h2>Email reminders</h2>
+  <p class="sub">Press the button to email everything overdue or due within the reminder window. It is sent from your own Gmail.</p>
+  <pre class="mail" id="mailprev"></pre>
+  <div class="btns"><button class="b p" id="send" data-a="send">Email me the reminder</button><button class="b" data-a="copy">Copy text</button></div>
+  <div class="msg" id="mailst"></div></div>
+ <div class="card"><h2>Settings</h2>
+  <form id="sf">
+   <label>Email addresses, separated by commas<input id="se" type="text" placeholder="you@example.com, partner@example.com"></label>
+   <label>Remind me this many days ahead<input id="sl" type="number" min="1" max="60" step="1"></label>
+   <label>Monthly household income<input id="si" type="number" step="0.01" min="0"></label>
+   <label>Currency symbol<input id="sy" maxlength="3"></label>
+   <label>&nbsp;<button class="b p" type="submit">Save settings</button></label>
+  </form></div>
+</section>
+
+<section id="p-history" class="hide"><div class="card" id="hist"></div></section>
+</div></div>
+</main>
+<div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const TABS=[['overview','🏠 Home'],['calendar','📅 Calendar'],['bills','💷 Bills'],['credit','💳 Credit'],['fines','🚗 Fines'],['renewals','🔁 Renewals'],['goals','🎯 Goals'],['chores','🧹 Chores'],['shopping','🛒 Shopping'],['contacts','📞 Contacts'],['documents','📄 Documents'],['home','💡 Smart home'],['plan','📈 Plan'],['reminders','🔔 Reminders'],['history','🧾 History']];
+const KL={bill:'Bill',credit:'Credit',fine:'Fine',event:'Event',renewal:'Renewal',chore:'Chore'};
+const REC=[['once','One-off'],['weekly','Weekly'],['fortnightly','Every 2 weeks'],['monthly','Monthly'],['quarterly','Quarterly'],['yearly','Yearly']];
+const M={
+ bills:{kind:'bill',add:'Add bill',fields:[{k:'name',l:'Bill name',t:'text',r:1,p:'e.g. Electricity'},{k:'amount',l:'Amount',t:'number',r:1},{k:'dueDate',l:'Next due date',t:'date',r:1,d:'today'},{k:'rec',l:'Repeats',t:'select',o:REC,d:'monthly'},{k:'cat',l:'Category',t:'select',o:['Housing','Utilities','Food','Transport','Insurance','Childcare','Subscriptions','Health','Other']}]},
+ credit:{kind:'credit',add:'Add credit',fields:[{k:'name',l:'Lender or account',t:'text',r:1,p:'e.g. Barclaycard'},{k:'kind',l:'Type',t:'select',o:['Credit card','Loan','Mortgage','Car finance','Overdraft','Buy now pay later','Family or friend','Other']},{k:'total',l:'Original amount',t:'number',r:1},{k:'balance',l:'Still owed',t:'number',r:1},{k:'monthly',l:'Monthly payment',t:'number'},{k:'dueDate',l:'Next payment date',t:'date',d:'today'},{k:'rate',l:'Interest rate % (APR)',t:'number'},{k:'who',l:'Whose',t:'text',p:'Parent 1, Parent 2, joint'}]},
+ fines:{kind:'fine',add:'Add fine',fields:[{k:'kind',l:'Type',t:'select',o:['Parking ticket','Speeding','Bus lane','Congestion charge','Other']},{k:'ref',l:'Reference number',t:'text',r:1},{k:'vehicle',l:'Vehicle',t:'text',p:'Registration'},{k:'amount',l:'Full amount',t:'number',r:1},{k:'reducedAmount',l:'Reduced amount',t:'number'},{k:'reducedUntil',l:'Reduced rate ends',t:'date'},{k:'dueDate',l:'Final due date',t:'date',r:1,d:'today'},{k:'status',l:'Status',t:'select',o:['Unpaid','Appealing','Paid']}]},
+ events:{kind:'event',add:'Add event',fields:[{k:'name',l:'Title',t:'text',r:1,p:'e.g. Dentist'},{k:'date',l:'Date',t:'date',r:1,d:'today'},{k:'time',l:'Time',t:'time'},{k:'type',l:'Type',t:'select',o:['Appointment','School','Medical','Family','Birthday','Trip','Other']},{k:'who',l:'Who',t:'text'},{k:'notes',l:'Notes',t:'text'}]},
+ renewals:{kind:'renewal',add:'Add renewal',fields:[{k:'name',l:'What renews',t:'text',r:1,p:'e.g. Car insurance'},{k:'dueDate',l:'Renewal date',t:'date',r:1,d:'today'},{k:'cost',l:'Cost',t:'number'},{k:'notes',l:'Notes',t:'text'}]},
+ goals:{kind:'goal',add:'Add goal',fields:[{k:'name',l:'Goal',t:'text',r:1,p:'e.g. Holiday fund'},{k:'target',l:'Target amount',t:'number',r:1},{k:'saved',l:'Saved so far',t:'number'},{k:'targetDate',l:'Target date',t:'date'}]},
+ chores:{kind:'chore',add:'Add chore',fields:[{k:'name',l:'Task',t:'text',r:1,p:'e.g. Take out bins'},{k:'who',l:'Assigned to',t:'text'},{k:'dueDate',l:'Due',t:'date',d:'today'},{k:'rec',l:'Repeats',t:'select',o:[['once','One-off'],['daily','Daily'],['weekly','Weekly'],['fortnightly','Every 2 weeks'],['monthly','Monthly']],d:'once'}]},
+ shopping:{kind:'shop',add:'Add item',fields:[{k:'name',l:'Item',t:'text',r:1,p:'e.g. Milk'},{k:'qty',l:'Quantity',t:'text',p:'2'},{k:'cat',l:'Aisle',t:'select',o:['Food','Fruit and veg','Cleaning','Kids','Pharmacy','Other']}]},
+ contacts:{kind:'contact',add:'Add contact',fields:[{k:'name',l:'Name',t:'text',r:1,p:'e.g. Smith Electrical'},{k:'role',l:'Who they are',t:'select',o:['Council','Electrician','Plumber','Painter','Gardener','Builder','Cleaner','Doctor','School','Insurance','Landlord','Other']},{k:'phone',l:'Phone',t:'tel'},{k:'email',l:'Email',t:'text'},{k:'notes',l:'Notes',t:'text',p:'Rates, hours, reference'}]},
+ documents:{kind:'doc',add:'Add document',fields:[{k:'name',l:'Document',t:'text',r:1,p:'e.g. Home insurance policy'},{k:'type',l:'Type',t:'select',o:['Insurance','Mortgage or tenancy','Passport or ID','Warranty','Medical','School','Tax','Vehicle','Other']},{k:'where',l:'Where it is kept',t:'text',p:'Drawer 2, or Google Drive'},{k:'url',l:'Link (https://)',t:'text'},{k:'expiry',l:'Expires or renews',t:'date'},{k:'notes',l:'Notes',t:'text'}]},
+ devices:{kind:'device',add:'Add device',fields:[{k:'name',l:'Device',t:'text',r:1,p:'e.g. Front door Ring'},{k:'room',l:'Room',t:'text'},{k:'type',l:'Type',t:'select',o:['Lights','Doorbell or camera','Alexa speaker','Heating','Lock','Plug','Other']},{k:'brand',l:'Brand',t:'text'},{k:'app',l:'Controlled with',t:'text',p:'Alexa app, Ring app'},{k:'notes',l:'Notes',t:'text'}]}
+};
+const DATA={bills:[],credit:[],fines:[],events:[],renewals:[],goals:[],chores:[],shopping:[],contacts:[],documents:[],devices:[]};
+let db=null,uid='anon',hist=[],S={income:0,sym:'£',emails:'',lead:7},tab='overview',edit={},names={};
+const now=new Date();let cal={y:now.getFullYear(),m:now.getMonth()},selDay=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dayDiff=s=>Math.round((parse(s)-parse(today()))/864e5);
+const shortD=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const fmt=n=>esc(S.sym)+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function next(s,rec){const d=parse(s),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();
+ if(rec==='daily')return addDays(s,1);if(rec==='weekly')return addDays(s,7);if(rec==='fortnightly')return addDays(s,14);
+ if(rec==='yearly')return iso(new Date(y+1,m,Math.min(dd,new Date(y+1,m+1,0).getDate())));
+ const k=rec==='quarterly'?3:1;return iso(new Date(y,m+k,Math.min(dd,new Date(y,m+k+1,0).getDate())))}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)}
+async function safe(fn){try{await fn()}catch(e){toast('Could not save'+(e&&e.code?' ('+e.code+')':''))}}
+const bar=(p,over)=>`<div class="bar"><i class="${over?'over':''}" style="width:${Math.max(0,Math.min(100,p))}%"></i></div>`;
+function dueTxt(s,kind){const n=dayDiff(s);if(kind==='event')return shortD(s)+(n===0?' · today':n>0?' · in '+n+'d':'');
+ return n<0?`<span class="late">${-n} day${n===-1?'':'s'} overdue · ${shortD(s)}</span>`:n===0?`<b>Due today</b> · ${shortD(s)}`:`${shortD(s)} · in ${n} day${n===1?'':'s'}`}
+
+/* every dated thing, bills and credit repeated as they fall due */
+function items(from,to,chores){const o=[],t=today();
+ DATA.bills.forEach(b=>{if(b.paid||!b.dueDate)return;let d=b.dueDate,n=0;while(d<=to&&n++<400){if(d>=from)o.push({date:d,title:b.name,amt:Number(b.amount)||0,kind:'bill',id:b.id});if(!b.rec||b.rec==='once')break;d=next(d,b.rec)}});
+ DATA.credit.forEach(c=>{const bal=Number(c.balance)||0;if(!(bal>0)||!c.dueDate)return;const mp=Number(c.monthly)||0,cnt=mp>0?Math.ceil(bal/mp):1;let d=c.dueDate;
+  for(let i=0;i<cnt&&d<=to&&i<400;i++){const amt=mp>0?Math.min(mp,bal-mp*i):bal;if(d>=from)o.push({date:d,title:c.name+' payment',amt,kind:'credit',id:c.id});d=next(d,'monthly')}});
+ DATA.fines.forEach(f=>{if(f.status==='Paid')return;const nm=(f.kind||'Fine')+(f.ref?' '+f.ref:'');
+  if(f.dueDate&&f.dueDate>=from&&f.dueDate<=to)o.push({date:f.dueDate,title:nm,amt:Number(f.amount)||0,kind:'fine',id:f.id});
+  if(f.reducedUntil&&Number(f.reducedAmount)>0&&f.reducedUntil>=from&&f.reducedUntil<=to&&f.reducedUntil>=t)o.push({date:f.reducedUntil,title:nm+' reduced rate ends',amt:Number(f.reducedAmount),kind:'fine',id:f.id,soft:true})});
+ DATA.renewals.forEach(r=>{if(r.dueDate&&r.dueDate>=from&&r.dueDate<=to)o.push({date:r.dueDate,title:r.name,amt:Number(r.cost)||0,kind:'renewal',id:r.id})});
+ DATA.documents.forEach(d=>{if(d.expiry&&d.expiry>=from&&d.expiry<=to)o.push({date:d.expiry,title:d.name+' expires or renews',amt:0,kind:'renewal',id:d.id})});
+ DATA.events.forEach(e=>{if(e.date&&e.date>=from&&e.date<=to)o.push({date:e.date,title:e.name,amt:0,kind:'event',id:e.id,time:e.time})});
+ if(chores)DATA.chores.forEach(c=>{if(!c.done&&c.dueDate&&c.dueDate>=from&&c.dueDate<=to)o.push({date:c.dueDate,title:c.name+(c.who?' ('+c.who+')':''),amt:0,kind:'chore',id:c.id})});
+ return o.sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind))}
+const money=l=>l.filter(x=>!x.soft&&['bill','credit','fine','renewal'].includes(x.kind)).reduce((s,x)=>s+x.amt,0);
+const lead=()=>Math.max(1,Number(S.lead)||7);
+function attention(){const t=today();return items('0000-01-01',addDays(t,lead()),false).filter(x=>!(x.kind==='event'&&x.date<t))}
+function itemRow(x){return `<div class="row"><div><span class="dot k-${x.kind}"></span><b>${esc(x.title)}</b><br><small>${KL[x.kind]}${x.time?' · '+esc(x.time):''}</small></div><div class="amt">${x.amt?fmt(x.amt):''}</div><div class="when">${dueTxt(x.date,x.kind)}</div></div>`}
+const actsEdit=(m,id)=>`<button data-a="edit" data-m="${m}" data-id="${id}">Edit</button><button data-a="del" data-m="${m}" data-id="${id}">Delete</button>`;
+const sortBy=(a,k)=>[...a].sort((x,y)=>(x[k]||'9999').localeCompare(y[k]||'9999'));
+
+function renderLists(){
+ const L=(id,h,empty)=>{$(id).innerHTML=h||`<div class="empty">${empty}</div>`};
+ L('#l-bills',sortBy(DATA.bills,'dueDate').map(b=>b.paid?`<div class="row"><div><b>${esc(b.name)}</b><br><small>${esc(b.cat)} · one-off</small></div><div class="amt">${fmt(b.amount)}</div><div class="when paid">Paid</div><div class="acts">${actsEdit('bills',b.id)}</div></div>`
+  :`<div class="row"><div><b>${esc(b.name)}</b><br><small>${esc(b.cat)} · ${b.rec&&b.rec!=='once'?esc(b.rec):'one-off'}</small></div><div class="amt">${fmt(b.amount)}</div><div class="when">${dueTxt(b.dueDate)}</div><div class="acts"><button data-a="pay" data-m="bills" data-id="${b.id}">Mark paid</button>${actsEdit('bills',b.id)}</div></div>`).join(''),'No bills yet.');
+ L('#l-credit',sortBy(DATA.credit,'dueDate').map(c=>{const tot=Number(c.total)||0,bal=Number(c.balance)||0,pct=tot?(tot-bal)/tot*100:0,mp=Number(c.monthly)||0;
+  return `<div class="row"><div><b>${esc(c.name)}</b> <span class="pill">${esc(c.kind||'Credit')}</span><br><small>${esc(c.who||'')}${c.rate?' · '+esc(c.rate)+'% APR':''}${mp&&bal>0?' · about '+Math.ceil(bal/mp)+' payments left':''}</small></div><div class="amt">${fmt(bal)} left</div>
+  <div class="when">${bal>0?fmt(tot-bal)+' repaid of '+fmt(tot)+' ('+Math.round(pct)+'%)'+(c.dueDate?' · next payment '+dueTxt(c.dueDate):''):'<span class="paid">Paid off</span>'}${bar(pct)}</div>
+  <div class="acts">${bal>0?`<input class="mini" type="number" step="0.01" min="0" id="amt-credit-${c.id}" placeholder="${mp?mp.toFixed(2):'Amount'}" aria-label="Payment amount"><button data-a="pay" data-m="credit" data-id="${c.id}">Record payment</button>`:''}${actsEdit('credit',c.id)}</div></div>`}).join(''),'No credit or loans added.');
+ const ST=['Unpaid','Appealing','Paid'];
+ L('#l-fines',sortBy(DATA.fines,'dueDate').map(f=>{const st=f.status||'Unpaid',cls=st==='Paid'?'ok':st==='Appealing'?'warn':'bad',red=Number(f.reducedAmount)>0&&f.reducedUntil&&f.reducedUntil>=today()&&st!=='Paid';
+  return `<div class="row"><div><b>${esc(f.kind||'Fine')} ${esc(f.ref||'')}</b> <span class="pill ${cls}">${esc(st)}</span><br><small>${esc(f.vehicle||'')}${red?' · pay '+fmt(f.reducedAmount)+' by '+shortD(f.reducedUntil)+' instead of '+fmt(f.amount):''}</small>
+  <div class="steps">${ST.map(s=>`<span class="${s===st?'on':''}">${s}</span>`).join('')}</div></div><div class="amt">${fmt(red?f.reducedAmount:f.amount)}</div>
+  ${st==='Paid'?'':`<div class="when">Final date ${dueTxt(f.dueDate)}</div>`}
+  <div class="acts">${st==='Paid'?'':`<button data-a="pay" data-m="fines" data-id="${f.id}">Mark paid</button><button data-a="appeal" data-m="fines" data-id="${f.id}">${st==='Appealing'?'Back to unpaid':'Mark appealing'}</button>`}${actsEdit('fines',f.id)}</div></div>`}).join(''),'No tickets or fines. Add one as soon as it arrives so the discount date is not missed.');
+ L('#l-renewals',sortBy(DATA.renewals,'dueDate').map(r=>`<div class="row"><div><b>${esc(r.name)}</b><br><small>${esc(r.notes||'')}</small></div><div class="amt">${r.cost?fmt(r.cost):''}</div><div class="when">${dueTxt(r.dueDate)}</div><div class="acts"><button data-a="renew" data-m="renewals" data-id="${r.id}">Renewed, move to next year</button>${actsEdit('renewals',r.id)}</div></div>`).join(''),'Nothing yet. Good ones to add: car insurance, MOT, road tax, TV licence, passports, boiler service.');
+ L('#l-goals',sortBy(DATA.goals,'targetDate').map(g=>{const t=Number(g.target)||0,s=Number(g.saved)||0,p=t?s/t*100:0;
+  return `<div class="row"><div><b>${esc(g.name)}</b><br><small>${g.targetDate?'Target '+shortD(g.targetDate):''}</small></div><div class="amt">${fmt(s)} of ${fmt(t)}</div><div class="when">${Math.round(p)}% saved${bar(p)}</div>
+  <div class="acts"><input class="mini" type="number" step="0.01" min="0" id="amt-goals-${g.id}" placeholder="Amount" aria-label="Amount to add"><button data-a="save" data-m="goals" data-id="${g.id}">Add savings</button>${actsEdit('goals',g.id)}</div></div>`}).join(''),'No goals yet.');
+ L('#l-chores',sortBy(DATA.chores,'dueDate').map(c=>`<div class="row"><div><b>${esc(c.name)}</b>${c.done?' <span class="pill ok">Done</span>':''}<br><small>${esc(c.who||'Anyone')}${c.rec&&c.rec!=='once'?' · '+esc(c.rec):''}</small></div><div class="amt"></div>${c.dueDate&&!c.done?`<div class="when">${dueTxt(c.dueDate)}</div>`:''}<div class="acts">${c.done?'':`<button data-a="done" data-m="chores" data-id="${c.id}">Done</button>`}${actsEdit('chores',c.id)}</div></div>`).join(''),'No chores yet.');
+}
+
+function renderMore(){const L=(id,h,empty)=>{$(id).innerHTML=h||`<div class="empty">${empty}</div>`};
+ const sh=[...DATA.shopping].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.cat||'').localeCompare(b.cat||''));
+ L('#l-shopping',sh.map(s=>`<div class="row"><div style="${s.done?'text-decoration:line-through;color:var(--mute)':''}"><b>${esc(s.name)}</b>${s.qty?' × '+esc(s.qty):''}<br><small>${esc(s.cat||'')}</small></div><div class="acts"><button data-a="bought" data-m="shopping" data-id="${s.id}">${s.done?'Undo':'Bought'}</button>${actsEdit('shopping',s.id)}</div></div>`).join(''),'The list is empty.');
+ const cs=[...DATA.contacts].sort((a,b)=>(a.role||'').localeCompare(b.role||'')||(a.name||'').localeCompare(b.name||''));
+ L('#l-contacts',cs.map(c=>`<div class="row"><div><b>${esc(c.name)}</b> <span class="pill">${esc(c.role||'')}</span><br><small>${esc(c.phone||'')}${c.email?' · '+esc(c.email):''}${c.notes?' · '+esc(c.notes):''}</small></div>${c.phone?`<div class="amt"><a class="b" href="tel:${esc(String(c.phone).replace(/[^+0-9]/g,''))}">Call</a></div>`:''}<div class="acts">${actsEdit('contacts',c.id)}</div></div>`).join(''),'No contacts yet. Add the council, a plumber, an electrician, a painter or a gardener.');
+ L('#l-documents',sortBy(DATA.documents,'expiry').map(d=>`<div class="row"><div><b>${esc(d.name)}</b> <span class="pill">${esc(d.type||'')}</span><br><small>${esc(d.where||'')}${d.notes?' · '+esc(d.notes):''}</small></div>${/^https:\/\//.test(d.url||'')?`<div class="amt"><a class="b" href="${esc(d.url)}" target="_blank" rel="noopener">Open</a></div>`:''}${d.expiry?`<div class="when">Expires or renews ${dueTxt(d.expiry)}</div>`:''}<div class="acts">${actsEdit('documents',d.id)}</div></div>`).join(''),'No documents yet.');
+ const dv=[...DATA.devices].sort((a,b)=>(a.room||'').localeCompare(b.room||''));
+ L('#l-devices',dv.map(d=>`<div class="row"><div><b>${esc(d.name)}</b> <span class="pill">${esc(d.type||'')}</span><br><small>${esc(d.room||'')}${d.brand?' · '+esc(d.brand):''}${d.app?' · '+esc(d.app):''}${d.notes?' · '+esc(d.notes):''}</small></div><div class="acts">${actsEdit('devices',d.id)}</div></div>`).join(''),'No devices yet.')}
+function renderOverview(){const t=today(),eom=iso(new Date(+t.slice(0,4),+t.slice(5,7),0)),ym=t.slice(0,7);
+ const att=attention(),over=att.filter(x=>x.date<t&&x.kind!=='event'),soon=att.filter(x=>x.date>=t&&x.kind!=='event');
+ const monthLeft=items(t,eom,false),paidM=hist.filter(h=>(h.paidOn||'').startsWith(ym)).reduce((s,h)=>s+Number(h.amount||0),0);
+ const owed=DATA.credit.reduce((s,c)=>s+(Number(c.balance)||0),0),totC=DATA.credit.reduce((s,c)=>s+(Number(c.total)||0),0);
+ const openF=DATA.fines.filter(f=>f.status!=='Paid').reduce((s,f)=>s+(Number(f.amount)||0),0);
+ $('#stats').innerHTML=`<div class="stat"><small>Due in ${lead()} days</small><b>${fmt(money(soon))}</b></div>
+ <div class="stat"><small>Overdue</small><b class="${over.length?'late':''}">${fmt(money(over))}</b></div>
+ <div class="stat"><small>Still to pay this month</small><b>${fmt(money(monthLeft))}</b></div>
+ <div class="stat"><small>Paid this month</small><b class="paid">${fmt(paidM)}</b></div>
+ <div class="stat"><small>Credit still owed</small><b>${fmt(owed)}</b></div>
+ <div class="stat"><small>Open fines</small><b class="${openF?'late':''}">${fmt(openF)}</b></div>
+ <div class="stat"><small>On the shopping list</small><b>${DATA.shopping.filter(s=>!s.done).length}</b></div>
+ <div class="stat"><small>Left after bills</small><b>${S.income?fmt(S.income-paidM-money(monthLeft?monthLeft:[])-money(over)):'Set income'}</b></div>`;
+ $('#attn').innerHTML=att.length?att.map(itemRow).join(''):'<div class="empty">Nothing overdue or due soon.</div>';
+ $('#ov-credit').innerHTML=DATA.credit.length?`<div>${fmt(totC-owed)} repaid of ${fmt(totC)}${bar(totC?(totC-owed)/totC*100:0)}</div>`+DATA.credit.map(c=>{const tot=Number(c.total)||0,bal=Number(c.balance)||0;return `<div class="row"><div><b>${esc(c.name)}</b></div><div class="amt">${fmt(bal)} left</div><div class="when">${Math.round(tot?(tot-bal)/tot*100:0)}% repaid${bar(tot?(tot-bal)/tot*100:0)}</div></div>`}).join(''):'<div class="empty">No credit or loans added.</div>';
+ const of=DATA.fines.filter(f=>f.status!=='Paid');
+ $('#ov-fines').innerHTML=of.length?of.map(f=>`<div class="row"><div><b>${esc(f.kind||'Fine')} ${esc(f.ref||'')}</b> <span class="pill ${f.status==='Appealing'?'warn':'bad'}">${esc(f.status||'Unpaid')}</span></div><div class="amt">${fmt(f.amount)}</div><div class="when">Final date ${dueTxt(f.dueDate)}</div></div>`).join(''):'<div class="empty">No open fines.</div>'}
+
+function renderCal(){const {y,m}=cal,first=new Date(y,m,1),dim=new Date(y,m+1,0).getDate(),from=iso(first),to=iso(new Date(y,m,dim)),t=today();
+ const list=items(from,to,true),by={};list.forEach(x=>(by[x.date]=by[x.date]||[]).push(x));
+ $('#calt').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('');
+ for(let i=0;i<(first.getDay()+6)%7;i++)h+='<div class="day out"></div>';
+ for(let d=1;d<=dim;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d),its=by[ds]||[];
+  h+=`<button class="day ${ds===selDay?'sel':''} ${ds===t?'now':''}" data-a="day" data-d="${ds}" aria-label="${d}, ${its.length} items"><b>${d}</b><span class="dots">${[...new Set(its.map(x=>x.kind))].map(k=>`<i class="k-${k}"></i>`).join('')}</span></button>`}
+ $('#cal').innerHTML=h;
+ const sd=selDay&&selDay>=from&&selDay<=to?selDay:(t>=from&&t<=to?t:from);
+ $('#dayt').textContent=shortD(sd);const dl=by[sd]||[];
+ $('#dayl').innerHTML=dl.length?dl.map(itemRow).join(''):'<div class="empty">Nothing on this day.</div>';
+ $('#monl').innerHTML=list.length?list.map(itemRow).join(''):'<div class="empty">Nothing this month.</div>'}
+
+function renderPlan(){const t=today(),y=+t.slice(0,4),mo=+t.slice(5,7)-1,ym=t.slice(0,7);
+ const paidM=hist.filter(h=>(h.paidOn||'').startsWith(ym)).reduce((s,h)=>s+Number(h.amount||0),0);
+ const ms=[];for(let i=0;i<6;i++){const d=new Date(y,mo+i,1),e=iso(new Date(y,mo+i+1,0));
+  const tot=money(items(i?iso(d):'0000-01-01',e,false))+(i?0:paidM);ms.push({l:d.toLocaleDateString(undefined,{month:'long',year:'numeric'}),tot})}
+ const mx=Math.max(S.income||0,...ms.map(m=>m.tot),1);
+ $('#months').innerHTML=ms.map(m=>`<div class="row"><div><b>${m.l}</b>${bar(m.tot/mx*100,S.income&&m.tot>S.income)}</div><div class="amt">${fmt(m.tot)}</div><div class="when">${S.income?'Left '+fmt(S.income-m.tot):'Set your income in Reminders to see what is left'}</div></div>`).join('');
+ const f=items(t,addDays(t,90),false).filter(x=>x.kind!=='event');
+ $('#future').innerHTML=f.length?f.map(itemRow).join(''):'<div class="empty">No planned payments.</div>'}
+
+function mailText(){const t=today(),a=attention(),ov=a.filter(x=>x.date<t&&x.kind!=='event'),up=a.filter(x=>!(x.date<t&&x.kind!=='event'));
+ const line=x=>'- '+parse(x.date).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})+': '+x.title+(x.amt?' ('+S.sym+x.amt.toFixed(2)+')':'')+' ['+KL[x.kind]+']';
+ let s='Household reminders\n';if(ov.length)s+='\nOVERDUE\n'+ov.map(line).join('\n')+'\n';
+ if(up.length)s+='\nCOMING UP (next '+lead()+' days)\n'+up.map(line).join('\n')+'\n';return{text:s,count:a.length}}
+function renderRem(){const m=mailText();$('#mailprev').textContent=m.count?m.text:'Nothing overdue or due in the next '+lead()+' days.';$('#send').disabled=!m.count}
+function renderHist(){const K={credit:'Credit payment',fine:'Fine',bill:'Bill'};
+ $('#hist').innerHTML=hist.length?hist.map(h=>`<div class="row"><div><b>${esc(h.name)}</b><br><small>${K[h.kind||'bill']||'Payment'} · paid by ${esc(names[h.by]||'a parent')}</small></div><div class="amt">${fmt(h.amount)}</div><div class="when">${h.paidOn?shortD(h.paidOn):''}</div></div>`).join(''):'<div class="empty">No payments recorded yet.</div>'}
+function render(){
+ $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
+ TABS.forEach(([k])=>$('#p-'+k).classList.toggle('hide',k!==tab));
+ $('#curtab').textContent='Menu: '+TABS.find(x=>x[0]===tab)[1];
+ renderOverview();renderLists();renderMore();renderCal();renderPlan();renderRem();renderHist()}
+
+/* forms */
+function formHtml(m){const d=M[m];return `<form data-m="${m}">`+d.fields.map(f=>`<label>${f.l}`+(f.t==='select'?`<select id="${m}-${f.k}">${f.o.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}">${esc(t)}</option>`}).join('')}</select>`:`<input id="${m}-${f.k}" type="${f.t}" ${f.t==='number'?'step="0.01" min="0"':''} ${f.r?'required':''} ${f.p?`placeholder="${esc(f.p)}"`:''}>`)+'</label>').join('')+`<label>&nbsp;<span class="btns"><button class="b p" type="submit" id="fs-${m}">${d.add}</button><button class="b hide" type="button" data-a="cancel" data-m="${m}" id="fx-${m}">Cancel</button></span></label></form>`}
+function resetForm(m){delete edit[m];M[m].fields.forEach(f=>{const e=$('#'+m+'-'+f.k);e.value=f.d==='today'?today():(f.d||(f.t==='select'?(Array.isArray(f.o[0])?f.o[0][0]:f.o[0]):''))});$('#fs-'+m).textContent=M[m].add;$('#fx-'+m).classList.add('hide')}
+function readForm(m){const o={};M[m].fields.forEach(f=>{const v=$('#'+m+'-'+f.k).value;o[f.k]=f.t==='number'?(v===''?null:parseFloat(v)):v.trim?v.trim():v});return o}
+function save(m){if(!db)return toast('Sign in to save');const d=readForm(m);
+ safe(async()=>{if(edit[m])await db.doc(m+'/'+edit[m]).update(d);else{const x={...d,by:uid};if(m==='bills')x.paid=false;if(m==='chores'||m==='shopping')x.done=false;if(m==='goals'&&x.saved==null)x.saved=0;await db.collection(m).add(x)}resetForm(m);toast('Saved')})}
+
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-m]');if(f){e.preventDefault();save(f.dataset.m)}});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();if(!db)return toast('Sign in to save');
+ safe(async()=>{await db.doc('settings/household').set({income:parseFloat($('#si').value)||0,sym:$('#sy').value||'£',emails:$('#se').value.trim(),lead:Math.max(1,Math.min(60,parseInt($('#sl').value)||7))});toast('Saved')})});
+
+const hist_add=(o)=>db.collection('history').add({...o,paidOn:today(),by:uid});
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-t],[data-a]');if(!el)return;
+ if(el.dataset.t){tab=el.dataset.t;$('#nav').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');render();scrollTo({top:0});return}
+ const a=el.dataset.a,m=el.dataset.m,id=el.dataset.id;
+ if(a==='menu'){const o=$('#nav').classList.toggle('open');el.setAttribute('aria-expanded',String(o));return}
+ if(a==='prev'||a==='next'){const d=new Date(cal.y,cal.m+(a==='next'?1:-1),1);cal={y:d.getFullYear(),m:d.getMonth()};selDay=null;renderCal();return}
+ if(a==='todaycal'){const n=new Date();cal={y:n.getFullYear(),m:n.getMonth()};selDay=today();renderCal();return}
+ if(a==='day'){selDay=el.dataset.d;renderCal();return}
+ if(a==='cancel'){resetForm(m);return}
+ if(a==='copy'){const tx=mailText().text;try{await navigator.clipboard.writeText(tx);toast('Copied')}catch(x){const r=document.createRange();r.selectNodeContents($('#mailprev'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Select and copy the text')}return}
+ if(a==='send'){sendMail();return}
+ if(a==='clearbought'){if(!db)return;if(el.dataset.s){const gone=DATA.shopping.filter(s=>s.done);safe(async()=>{for(const s of gone)await db.doc('shopping/'+s.id).delete();toast('Cleared')})}else{el.dataset.s=1;el.textContent='Sure?';setTimeout(()=>{el.dataset.s='';el.textContent='Clear bought items'},2500)}return}
+ const d=(DATA[m]||[]).find(x=>x.id===id);if(!d||!db)return;
+ if(a==='bought')safe(()=>db.doc('shopping/'+id).update({done:!d.done}));
+ if(a==='edit'){edit[m]=id;M[m].fields.forEach(f=>{$('#'+m+'-'+f.k).value=d[f.k]??''});$('#fs-'+m).textContent='Save changes';$('#fx-'+m).classList.remove('hide');tab=({events:'calendar',devices:'home'})[m]||m;render();$('#form-'+m).scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(a==='del'){if(el.dataset.s)safe(()=>db.doc(m+'/'+id).delete());else{el.dataset.s=1;el.textContent='Sure?';setTimeout(()=>{el.dataset.s='';el.textContent='Delete'},2500)}return}
+ if(a==='pay')safe(async()=>{
+  if(m==='bills'){await hist_add({kind:'bill',billId:id,name:d.name,amount:d.amount,dueDate:d.dueDate});await db.doc('bills/'+id).update(d.rec&&d.rec!=='once'?{dueDate:next(d.dueDate,d.rec)}:{paid:true})}
+  if(m==='credit'){const inp=$('#amt-credit-'+id),amt=parseFloat(inp&&inp.value)||Number(d.monthly)||0;if(!(amt>0))return toast('Enter the amount paid');const bal=Math.max(0,(Number(d.balance)||0)-amt);
+   await hist_add({kind:'credit',billId:id,name:d.name,amount:Math.min(amt,Number(d.balance)||amt)});await db.doc('credit/'+id).update(bal>0&&d.dueDate?{balance:bal,dueDate:next(d.dueDate,'monthly')}:{balance:bal})}
+  if(m==='fines'){const red=Number(d.reducedAmount)>0&&d.reducedUntil&&d.reducedUntil>=today();await hist_add({kind:'fine',billId:id,name:(d.kind||'Fine')+' '+(d.ref||''),amount:red?d.reducedAmount:d.amount});await db.doc('fines/'+id).update({status:'Paid',paidOn:today()})}
+  toast('Payment recorded')});
+ if(a==='appeal')safe(()=>db.doc('fines/'+id).update({status:d.status==='Appealing'?'Unpaid':'Appealing'}));
+ if(a==='renew')safe(()=>db.doc('renewals/'+id).update({dueDate:next(d.dueDate,'yearly')}));
+ if(a==='done')safe(()=>db.doc('chores/'+id).update(d.rec&&d.rec!=='once'&&d.dueDate?{dueDate:next(d.dueDate,d.rec)}:{done:true}));
+ if(a==='save')safe(async()=>{const inp=$('#amt-goals-'+id),amt=parseFloat(inp&&inp.value)||0;if(!(amt>0))return toast('Enter an amount');await db.doc('goals/'+id).update({saved:(Number(d.saved)||0)+amt});toast('Savings added')})});
+
+function sendMail(){const st=$('#mailst'),to=(S.emails||'').split(/[,;\s]+/).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)),m=mailText();
+ st.className='msg';
+ if(!to.length){st.className='msg err';st.textContent='Add at least one email address in Settings below, then save.';return}
+ if(!m.count){st.textContent='Nothing to send.';return}
+ location.href='mailto:'+to.join(',')+'?subject='+encodeURIComponent('Household reminders: '+m.count+' item'+(m.count===1?'':'s'))+'&body='+encodeURIComponent(m.text+'\nSent from Ononda Family Hub.');
+ st.textContent='Your email app opened with the reminder. Press send there.'}
+
+const rows=s=>s.docs.map(d=>({id:d.id,...(typeof d.data==='function'?d.data():d.data)}));
+function build(){Object.keys(M).forEach(m=>{const h=formHtml(m),t=$('#form-'+m);if(t)t.innerHTML=h;else $('#p-'+m).querySelector('.card').insertAdjacentHTML('afterbegin',`<div id="form-${m}">${h}</div>`)});Object.keys(M).forEach(resetForm)}
+let started=false;
+function showLogin(msg){$('#login').hidden=false;$('#loginmsg').textContent=msg||''}
+function note(t){const n=$('#note');n.textContent=t;n.classList.remove('hide')}
+function start(u){
+ if(started)return;started=true;
+ db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+ uid=u.uid;
+ db.doc('members/'+uid).set({name:u.displayName||u.email||'A parent',email:u.email||''}).catch(()=>{});
+ $('#who').textContent=(u.displayName||u.email||'')+' · ';
+ const err=e=>{if(e&&e.code==='permission-denied'){firebase.auth().signOut();started=false;showLogin('This Google account is not on the family list. Ask the owner to add it to the Firestore rules.')}else toast('Sync problem'+(e&&e.code?' ('+e.code+')':''))};
+ Object.keys(DATA).forEach(c=>db.collection(c).onSnapshot(s=>{DATA[c]=rows(s);render()},err));
+ db.collection('members').onSnapshot(s=>{s.docs.forEach(d=>names[d.id]=(d.data()||{}).name||'');render()},err);
+ db.collection('history').orderBy('paidOn','desc').limit(100).onSnapshot(s=>{hist=rows(s);render()},err);
+ db.doc('settings/household').onSnapshot(s=>{const v=s.exists?s.data():null;if(v)S={...S,...v};
+  const set=(id,val)=>{if(document.activeElement!==$(id))$(id).value=val};set('#si',S.income||'');set('#sy',S.sym);set('#se',S.emails||'');set('#sl',S.lead||7);render()},err);
+}
+function init(){
+ build();selDay=today();render();renderRem();
+ if(!window.firebase||!window.FIREBASE_CONFIG||/PASTE/.test(FIREBASE_CONFIG.apiKey)){showLogin('Setup needed: open firebase-config.js and paste your Firebase settings (see SETUP.md).');$('#gbtn').hidden=true;return}
+ firebase.initializeApp(FIREBASE_CONFIG);
+ const auth=firebase.auth();
+ auth.getRedirectResult().catch(e=>showLogin('Sign in failed ('+(e.code||'error')+').'));
+ auth.onAuthStateChanged(u=>{if(u){$('#login').hidden=true;start(u)}else{started=false;showLogin()}});
+ $('#gbtn').onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(p);else showLogin('Sign in failed ('+(e.code||'error')+').')})};
+ $('#out').onclick=()=>auth.signOut();
+}
+init();
+</script>
+</body></html>
