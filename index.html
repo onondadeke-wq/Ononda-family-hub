@@ -75,17 +75,17 @@ pre.mail{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:
 .fonly{display:none}body.ro .fonly{display:block}body.ro .ponly{display:none!important}
 .chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;background:var(--soft)}
 #famemails,#rq-details{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+body.locked .amt{filter:blur(7px);user-select:none}
 </style>
 </head><body>
 <div id="login" hidden><div class="box"><h2>🏡 Ononda Family Hub</h2><p>Sign in with your Google account to open the family hub.</p><button class="b p" id="gbtn" type="button">Sign in with Google</button><p id="loginmsg" role="alert"></p></div></div>
 <main>
-<header class="hero"><h1>🏡 Ononda Family Hub</h1><p>Bills, plans and lists for the whole family, shared by both parents. Changes show up for everyone as they happen.</p><p class="who"><span id="who"></span><button class="b" id="out" type="button">Sign out</button></p></header>
+<header class="hero"><h1>🏡 Ononda Family Hub</h1><p>Bills, plans and lists for the whole family, shared by both parents. Changes show up for everyone as they happen.</p><p class="who"><span id="who"></span><button class="b ponly" id="lockbtn" type="button" data-a="locknow">🔒 Lock</button> <button class="b" id="out" type="button">Sign out</button></p></header>
 <div id="note" class="hide"></div>
 <div class="shell"><div class="side"><button class="menubtn" id="menubtn" data-a="menu" aria-expanded="false" aria-controls="nav"><span id="curtab"></span><span aria-hidden="true">▾</span></button><nav id="nav"></nav></div>
 
 <div class="content">
 <section id="p-overview">
- <div class="maskbar ponly"><span id="maskmsg"></span><button class="b p" id="maskbtn" data-a="reveal" type="button"></button></div>
  <div id="ovbody">
  <div class="grid" id="stats"></div>
  <div class="card"><h2>Needs attention</h2><div id="attn"></div></div>
@@ -127,6 +127,9 @@ pre.mail{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:
 </section>
 
 <section id="p-reminders" class="hide">
+ <div class="card"><h2>Change the family PIN</h2><p class="sub">The same PIN is used by both parents. If you forget it, delete the document settings/security in the Firebase console and set a new one.</p>
+  <form id="pcf"><label>New PIN<input id="cp1" type="password" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{4,8}" required></label><label>Repeat new PIN<input id="cp2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{4,8}" required></label>
+  <div class="btns" style="margin-top:8px"><button class="b p" type="submit">Change PIN</button></div></form><div class="msg" id="pcmsg"></div></div>
  <div class="card"><h2>Email reminders</h2>
   <p class="sub">Press the button to email everything overdue or due within the reminder window. It is sent from your own Gmail.</p>
   <pre class="mail" id="mailprev"></pre>
@@ -142,6 +145,10 @@ pre.mail{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:
   </form></div>
 </section>
 
+<section id="p-lock" class="hide"><div class="card" style="max-width:420px;margin:0 auto"><h2 id="lockt">🔒 Enter your PIN</h2><p class="sub" id="locksub"></p>
+ <form id="pinf"><label>PIN<input id="pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{4,8}" required></label>
+ <label id="pin2w" class="hide">Repeat PIN<input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{4,8}"></label>
+ <div class="btns" style="margin-top:8px"><button class="b p" type="submit" id="pinbtn">Unlock</button></div></form><div class="msg" id="pinmsg" role="alert"></div></div></section>
 <section id="p-requests" class="hide">
  <div class="card fonly"><h2>Ask for something</h2><p class="sub">Tell the parents what you need. They will see it in the Family Hub.</p>
   <form id="rqf"><label>What do you need?<input id="rq-title" type="text" required maxlength="100" placeholder="e.g. Pick me up from the station"></label>
@@ -181,7 +188,7 @@ const M={
  devices:{kind:'device',add:'Add device',fields:[{k:'name',l:'Device',t:'text',r:1,p:'e.g. Front door Ring'},{k:'room',l:'Room',t:'text'},{k:'type',l:'Type',t:'select',o:['Lights','Doorbell or camera','Alexa speaker','Heating','Lock','Plug','Other']},{k:'brand',l:'Brand',t:'text'},{k:'app',l:'Controlled with',t:'text',p:'Alexa app, Ring app'},{k:'notes',l:'Notes',t:'text'}]}
 };
 const DATA={bills:[],credit:[],fines:[],events:[],renewals:[],goals:[],chores:[],shopping:[],contacts:[],documents:[],devices:[]};
-let masked=true,maskT=null,role='parent',reqs=[],famMail='',myEmail='';let db=null,uid='anon',hist=[],S={income:0,sym:'£',emails:'',lead:7},tab='overview',edit={},names={};
+let locked=true,lockT=null,pinDoc=null,fails=0,waitUntil=0,role='parent',reqs=[],famMail='',myEmail='';let db=null,uid='anon',hist=[],S={income:0,sym:'£',emails:'',lead:7},tab='overview',edit={},names={};
 const now=new Date();let cal={y:now.getFullYear(),m:now.getMonth()},selDay=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -302,13 +309,26 @@ function renderHist(){const K={credit:'Credit payment',fine:'Fine',bill:'Bill'};
 function render(){
  const nNew=reqs.filter(r=>r.status==='new').length;
  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}${k==='requests'&&role==='parent'&&nNew?' ('+nNew+')':''}</button>`).join('');
- document.querySelectorAll('main section[id^="p-"]').forEach(x=>x.classList.toggle('hide',x.id!=='p-'+tab));
- applyMask();renderReq();
+ const gated=role==='parent'&&locked&&MONEY.includes(tab);
+ document.querySelectorAll('main section[id^="p-"]').forEach(x=>x.classList.toggle('hide',x.id!=='p-'+(gated?'lock':tab)));applyLock(gated);
+ renderReq();
  $('#curtab').textContent='Menu: '+TABS.find(x=>x[0]===tab)[1];
  renderOverview();renderLists();renderMore();renderCal();renderPlan();renderRem();renderHist()}
-function applyMask(){const p=$('#p-overview');if(!p)return;p.classList.toggle('masked',masked);const b=$('#ovbody');if(masked)b.setAttribute('inert','');else b.removeAttribute('inert');
- $('#maskmsg').textContent=masked?'🔒 Numbers are hidden':'🔓 Numbers are showing';$('#maskbtn').textContent=masked?'Show numbers':'Hide numbers'}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){masked=true;applyMask()}});
+const MONEY=['overview','bills','credit','fines','renewals','goals','documents','plan','reminders','history'];
+function lockNow(){locked=true;clearTimeout(lockT);render()}
+function touch(){if(!locked){clearTimeout(lockT);lockT=setTimeout(lockNow,300000)}}
+['click','keydown'].forEach(ev=>document.addEventListener(ev,touch,true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&role==='parent')lockNow()});
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pinHash(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+ return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256))}
+async function savePin(pin){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));await db.doc('settings/security').set({salt,hash:await pinHash(pin,salt),v:1})}
+function applyLock(gated){document.body.classList.toggle('locked',role==='parent'&&locked);
+ if(!gated)return;const none=pinDoc===false,load=pinDoc===null;
+ $('#lockt').textContent=load?'Checking…':none?'🔑 Create a family PIN':'🔒 Enter your PIN';
+ $('#locksub').textContent=none?'Choose 4 to 8 digits. Both parents use the same PIN. It protects every page that shows money.':'This page shows money. Enter the family PIN to open it.';
+ $('#pin2w').classList.toggle('hide',!none);$('#pin2').required=none;$('#pinbtn').textContent=none?'Save PIN':'Unlock';$('#pinbtn').disabled=load;
+ if(document.activeElement===document.body)setTimeout(()=>$('#pin1').focus(),50)}
 const RQS={new:'Waiting',added:'Added to tasks',dismissed:'Not now'};
 function renderReq(){const el=$('#reql');if(!el)return;const list=[...reqs].sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
  $('#reqt').textContent=role==='parent'?'Requests from family':'Your requests';
@@ -322,7 +342,17 @@ function readForm(m){const o={};M[m].fields.forEach(f=>{const v=$('#'+m+'-'+f.k)
 function save(m){if(!db)return toast('Sign in to save');const d=readForm(m);
  safe(async()=>{if(edit[m])await db.doc(m+'/'+edit[m]).update(d);else{const x={...d,by:uid};if(m==='bills')x.paid=false;if(m==='chores'||m==='shopping')x.done=false;if(m==='goals'&&x.saved==null)x.saved=0;await db.collection(m).add(x)}resetForm(m);toast('Saved')})}
 
-document.addEventListener('submit',e=>{if(e.target.id==='rqf'){e.preventDefault();if(!db)return toast('Sign in first');const t=$('#rq-title').value.trim();if(!t)return;
+document.addEventListener('submit',e=>{
+  if(e.target.id==='pinf'){e.preventDefault();const pin=$('#pin1').value,msg=$('#pinmsg');msg.className='msg';
+   if(!/^\d{4,8}$/.test(pin)){msg.className='msg err';msg.textContent='Use 4 to 8 digits.';return}
+   if(pinDoc===false){if(pin!==$('#pin2').value){msg.className='msg err';msg.textContent='The two PINs do not match.';return}
+    savePin(pin).then(()=>{$('#pin1').value='';$('#pin2').value='';msg.textContent='';locked=false;touch();render();toast('PIN saved')}).catch(()=>{msg.className='msg err';msg.textContent='Could not save the PIN.'});return}
+   if(Date.now()<waitUntil){msg.className='msg err';msg.textContent='Too many tries. Wait '+Math.ceil((waitUntil-Date.now())/1000)+' seconds.';return}
+   pinHash(pin,pinDoc.salt).then(h=>{if(h===pinDoc.hash){fails=0;$('#pin1').value='';msg.textContent='';locked=false;touch();render()}else{fails++;$('#pin1').value='';if(fails>=5){waitUntil=Date.now()+30000;fails=0;msg.textContent='Wrong PIN. Wait 30 seconds.'}else msg.textContent='Wrong PIN.';msg.className='msg err'}});return}
+  if(e.target.id==='pcf'){e.preventDefault();const a=$('#cp1').value,b=$('#cp2').value,m=$('#pcmsg');m.className='msg';
+   if(!/^\d{4,8}$/.test(a)||a!==b){m.className='msg err';m.textContent='Enter the same 4 to 8 digits twice.';return}
+   savePin(a).then(()=>{$('#cp1').value='';$('#cp2').value='';m.textContent='PIN changed.';toast('PIN changed')}).catch(()=>{m.className='msg err';m.textContent='Could not change the PIN.'});return}
+  if(e.target.id==='rqf'){e.preventDefault();if(!db)return toast('Sign in first');const t=$('#rq-title').value.trim();if(!t)return;
   safe(async()=>{await db.collection('requests').add({title:t,details:$('#rq-details').value.trim(),needBy:$('#rq-by').value||'',byEmail:myEmail,byName:$('#who').dataset.n||'',status:'new',createdAt:new Date().toISOString()});$('#rq-title').value='';$('#rq-details').value='';$('#rq-by').value='';toast('Request sent')});return}
   const f=e.target.closest('form[data-m]');if(f){e.preventDefault();save(f.dataset.m)}});
 $('#sf').addEventListener('submit',e=>{e.preventDefault();if(!db)return toast('Sign in to save');
@@ -330,7 +360,7 @@ $('#sf').addEventListener('submit',e=>{e.preventDefault();if(!db)return toast('S
 
 const hist_add=(o)=>db.collection('history').add({...o,paidOn:today(),by:uid});
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-t],[data-a]');if(!el)return;
- if(el.dataset.t){tab=el.dataset.t;masked=true;clearTimeout(maskT);$('#nav').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');render();scrollTo({top:0});return}
+ if(el.dataset.t){tab=el.dataset.t;$('#nav').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');render();scrollTo({top:0});return}
  const a=el.dataset.a,m=el.dataset.m,id=el.dataset.id;
  if(a==='menu'){const o=$('#nav').classList.toggle('open');el.setAttribute('aria-expanded',String(o));return}
  if(a==='prev'||a==='next'){const d=new Date(cal.y,cal.m+(a==='next'?1:-1),1);cal={y:d.getFullYear(),m:d.getMonth()};selDay=null;renderCal();return}
@@ -340,7 +370,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-t],
  if(a==='parseemail'){const t=$('#pastebox').value;if(!t.trim()){$('#pastest').textContent='Paste an email first.';return}const r=parseAppt(t,'',new Date());
   $('#events-name').value=r.name;if(r.date)$('#events-date').value=r.date;$('#events-time').value=r.time;$('#events-type').value=r.type;$('#events-notes').value=r.notes;
   $('#pastest').textContent=r.date?'Filled in. Check the date and time, then press Add below.':'No date found. Fill in the date by hand, then press Add below.';$('#events-name').scrollIntoView({block:'center'});return}
- if(a==='reveal'){masked=!masked;clearTimeout(maskT);if(!masked)maskT=setTimeout(()=>{masked=true;applyMask()},120000);applyMask();return}
+ if(a==='locknow'){lockNow();return}
  if(a==='savefam'){if(!db)return;const em=[...new Set($('#famemails').value.toLowerCase().split(/[\s,;]+/).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))];
   safe(async()=>{await db.doc('settings/family').set({emails:em});$('#famst').textContent=em.length?'Saved. '+em.length+' family member'+(em.length===1?'':'s')+' can view the calendar and send requests.':'Saved. No family access.';toast('Saved')});return}
  if(a==='req2chore'){const r=reqs.find(x=>x.id===id);if(!r||!db)return;safe(async()=>{await db.collection('chores').add({name:r.title+(r.byName?' (asked by '+r.byName+')':''),who:'',dueDate:r.needBy||today(),rec:'once',done:false,by:uid});await db.doc('requests/'+id).update({status:'added'});toast('Added to chores')});return}
@@ -442,6 +472,7 @@ async function start(u){
   db.collection('requests').where('byEmail','==',myEmail).onSnapshot(s=>{reqs=rows(s);render()},err);
   render();return}
  db.doc('members/'+uid).set({name:nm||'A parent',email:myEmail}).catch(()=>{});
+ db.doc('settings/security').onSnapshot(s=>{pinDoc=s.exists?s.data():false;render()},err);
  db.doc('settings/family').onSnapshot(s=>{famMail=s.exists?((s.data().emails)||[]).join('\n'):'';renderReq()},err);
  db.collection('requests').onSnapshot(s=>{reqs=rows(s);render()},err);
  Object.keys(DATA).forEach(c=>db.collection(c).onSnapshot(s=>{DATA[c]=rows(s);render()},err));
@@ -458,7 +489,7 @@ function init(){
  auth.getRedirectResult().catch(e=>showLogin('Sign in failed ('+(e.code||'error')+').'));
  auth.onAuthStateChanged(u=>{if(u){$('#login').hidden=true;start(u)}else{started=false;showLogin()}});
  $('#gbtn').onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(p);else showLogin('Sign in failed ('+(e.code||'error')+').')})};
- $('#out').onclick=()=>{masked=true;auth.signOut().then(()=>location.reload())};
+ $('#out').onclick=()=>{auth.signOut().then(()=>location.reload())};
 }
 init();
 </script>
