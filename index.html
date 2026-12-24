@@ -87,6 +87,7 @@ pre.mail{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:
 </section>
 
 <section id="p-calendar" class="hide">
+ <div class="card"><h2>Add from an email</h2><p class="sub">Paste an appointment email. The form below fills in the title, date and time. Check it, then press Add.</p><label for="pastebox" class="sub">Email text</label><textarea id="pastebox" rows="4" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="Paste the email here"></textarea><div class="btns" style="margin-top:8px"><button class="b p" type="button" data-a="parseemail">Fill the form from this email</button></div><div class="msg" id="pastest"></div></div>
  <div class="card"><h2>Add an appointment or event</h2><div id="form-events"></div></div>
  <div class="card"><div class="calh"><button class="b" data-a="prev">&larr; Prev</button><b id="calt"></b><span class="btns"><button class="b" data-a="todaycal">Today</button><button class="b" data-a="next">Next &rarr;</button></span></div><div class="cal" id="cal"></div></div>
  <div class="card"><h2 id="dayt"></h2><div id="dayl"></div></div>
@@ -303,6 +304,9 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-t],
  if(a==='todaycal'){const n=new Date();cal={y:n.getFullYear(),m:n.getMonth()};selDay=today();renderCal();return}
  if(a==='day'){selDay=el.dataset.d;renderCal();return}
  if(a==='cancel'){resetForm(m);return}
+ if(a==='parseemail'){const t=$('#pastebox').value;if(!t.trim()){$('#pastest').textContent='Paste an email first.';return}const r=parseAppt(t,'',new Date());
+  $('#events-name').value=r.name;if(r.date)$('#events-date').value=r.date;$('#events-time').value=r.time;$('#events-type').value=r.type;$('#events-notes').value=r.notes;
+  $('#pastest').textContent=r.date?'Filled in. Check the date and time, then press Add below.':'No date found. Fill in the date by hand, then press Add below.';$('#events-name').scrollIntoView({block:'center'});return}
  if(a==='copy'){const tx=mailText().text;try{await navigator.clipboard.writeText(tx);toast('Copied')}catch(x){const r=document.createRange();r.selectNodeContents($('#mailprev'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Select and copy the text')}return}
  if(a==='send'){sendMail();return}
  if(a==='clearbought'){if(!db)return;if(el.dataset.s){const gone=DATA.shopping.filter(s=>s.done);safe(async()=>{for(const s of gone)await db.doc('shopping/'+s.id).delete();toast('Cleared')})}else{el.dataset.s=1;el.textContent='Sure?';setTimeout(()=>{el.dataset.s='';el.textContent='Clear bought items'},2500)}return}
@@ -330,6 +334,54 @@ function sendMail(){const st=$('#mailst'),to=(S.emails||'').split(/[,;\s]+/).fil
 
 const rows=s=>s.docs.map(d=>({id:d.id,...(typeof d.data==='function'?d.data():d.data)}));
 function build(){Object.keys(M).forEach(m=>{const h=formHtml(m),t=$('#form-'+m);if(t)t.innerHTML=h;else $('#p-'+m).querySelector('.card').insertAdjacentHTML('afterbegin',`<div id="form-${m}">${h}</div>`)});Object.keys(M).forEach(resetForm)}
+function parseAppt(text, subject, now){
+  now=now||new Date();
+  var MO={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+  var mon='(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+  var t=String(text||'').replace(/\u00a0/g,' ');
+  var cands=[],m,re;
+  re=new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?'+mon+'\\.?,?(?:\\s+(\\d{4}))?','gi');
+  while((m=re.exec(t)))cands.push({i:m.index,d:+m[1],mo:MO[m[2].slice(0,3).toLowerCase()],y:m[3]?+m[3]:0});
+  re=new RegExp('\\b'+mon+'\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?\\b','gi');
+  while((m=re.exec(t)))cands.push({i:m.index,d:+m[2],mo:MO[m[1].slice(0,3).toLowerCase()],y:m[3]?+m[3]:0});
+  re=/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})\b/g;
+  while((m=re.exec(t))){var y=+m[3];if(y<100)y+=2000;cands.push({i:m.index,d:+m[1],mo:+m[2]-1,y:y})}
+  var today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),best=null;
+  cands.sort(function(a,b){return a.i-b.i});
+  var list=[];
+  cands.forEach(function(c){
+    if(c.mo<0||c.mo>11||c.d<1||c.d>31)return;
+    var y=c.y||today.getFullYear(),dt=new Date(y,c.mo,c.d);
+    if(dt.getMonth()!==c.mo)return;
+    if(!c.y&&dt<today)dt=new Date(y+1,c.mo,c.d);
+    list.push({dt:dt,i:c.i});
+  });
+  for(var k=0;k<list.length;k++){if(list[k].dt>=today){best=list[k];break}}
+  if(!best)best=list[0]||null;
+  var date='',time='';
+  function p2(n){return(n<10?'0':'')+n}
+  if(best)date=best.dt.getFullYear()+'-'+p2(best.dt.getMonth()+1)+'-'+p2(best.dt.getDate());
+  var from=best?best.i:0;
+  var tm=null,tre=/\b(\d{1,2})[:.](\d{2})\s*(am|pm)?\b|\b(\d{1,2})\s*(am|pm)\b/gi,rest=t.slice(from);
+  while((m=tre.exec(rest))){
+    var h,mi;
+    if(m[1]!==undefined){h=+m[1];mi=+m[2];var ap=(m[3]||'').toLowerCase()}else{h=+m[4];mi=0;ap=m[5].toLowerCase()}
+    if(mi>59||h>23)continue;
+    if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;
+    tm=p2(h)+':'+p2(mi);break}
+  time=tm||'';
+  var title=(subject||'').trim();
+  if(!title){var lines=t.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
+    var sl=lines.filter(function(x){return /^subject:/i.test(x)})[0];title=sl?sl.replace(/^subject:\s*/i,''):(lines[0]||'')}
+  title=title.replace(/^((re|fwd?|fw):\s*)+/i,'').slice(0,80);
+  var type='Appointment';
+  if(/dentist|doctor|\bgp\b|hospital|clinic|nhs|vaccin|optician|surgery|physio|health|dental|consultant/i.test(t+' '+title))type='Medical';
+  else if(/school|parents'? evening|teacher|nursery|term\b/i.test(t+' '+title))type='School';
+  var notes='',loc=t.match(/(?:location|address|venue|where|at the)\s*[:\-]?\s*([^\n\r]{5,100})/i);
+  if(loc)notes=loc[1].trim();
+  return{name:title,date:date,time:time,type:type,notes:notes};
+}
+
 let started=false;
 function showLogin(msg){$('#login').hidden=false;$('#loginmsg').textContent=msg||''}
 function note(t){const n=$('#note');n.textContent=t;n.classList.remove('hide')}
