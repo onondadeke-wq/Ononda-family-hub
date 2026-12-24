@@ -9,7 +9,7 @@ service cloud.firestore {
     function isParent() {
       return signedIn() && request.auth.token.email in [
         'onondadeke@gmail.com',
-        'ginettengwamah@yahoo.co.uk'
+        'gigiononda@gmail.com'
       ];
     }
     // Family members: the parents add their emails inside the app (Requests tab).
