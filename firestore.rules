@@ -1,15 +1,43 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Replace both addresses with the Google accounts of the two parents.
-    function isParent() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in [
-          'e.ononda@gmail.com',
-          'PARTNER_EMAIL@gmail.com'
-        ];
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
     }
+    // The two main account users: full access to everything.
+    function isParent() {
+      return signedIn() && request.auth.token.email in [
+        'onondadeke@gmail.com',
+        'ginettengwamah@yahoo.co.uk'
+      ];
+    }
+    // Family members: the parents add their emails inside the app (Requests tab).
+    function isFamily() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/settings/family)
+        && request.auth.token.email in get(/databases/$(database)/documents/settings/family).data.emails;
+    }
+
+    match /settings/family {
+      allow read: if isParent() || isFamily();
+      allow write: if isParent();
+    }
+    // Family can only READ the calendar.
+    match /events/{id} {
+      allow read: if isParent() || isFamily();
+      allow write: if isParent();
+    }
+    // Family can send task requests and see only their own.
+    match /requests/{id} {
+      allow read: if isParent() || (isFamily() && resource.data.byEmail == request.auth.token.email);
+      allow create: if isFamily()
+        && request.resource.data.byEmail == request.auth.token.email
+        && request.resource.data.status == 'new'
+        && request.resource.data.keys().hasOnly(['title','details','needBy','byEmail','byName','status','createdAt']);
+      allow update, delete: if isParent();
+    }
+    // Everything else: parents only.
     match /{document=**} {
       allow read, write: if isParent();
     }

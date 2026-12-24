@@ -32,3 +32,6 @@ Open the link, sign in with Google. iPhone: Share > Add to Home Screen. Android:
 - Data syncs live between both phones and works offline for a short time.
 - The reminder button opens your email app with the text ready to send.
 - Firebase's free Spark plan is far above what a household uses.
+
+## Family access (view only)
+Parents add family members inside the app: Requests tab > Family members with view access. They can see the calendar and send task requests. After changing `firestore.rules` always paste the new rules into Firebase > Firestore > Rules and press Publish.

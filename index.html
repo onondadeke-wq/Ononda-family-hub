@@ -70,6 +70,11 @@ pre.mail{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:
 #login .box{max-width:360px;text-align:center;background:var(--card);border-radius:24px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,.12)}
 #login h2{font-family:var(--fd);margin:0 0 8px}#loginmsg{color:var(--bad);margin:12px 0 0}
 .who{margin:8px 0 0;font-size:.85rem}
+.maskbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--soft);border-radius:16px;padding:10px 14px;margin-bottom:14px}
+#p-overview.masked #ovbody{filter:blur(12px);user-select:none;pointer-events:none}
+.fonly{display:none}body.ro .fonly{display:block}body.ro .ponly{display:none!important}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;background:var(--soft)}
+#famemails,#rq-details{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 </style>
 </head><body>
 <div id="login" hidden><div class="box"><h2>🏡 Ononda Family Hub</h2><p>Sign in with your Google account to open the family hub.</p><button class="b p" id="gbtn" type="button">Sign in with Google</button><p id="loginmsg" role="alert"></p></div></div>
@@ -80,15 +85,18 @@ pre.mail{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:
 
 <div class="content">
 <section id="p-overview">
+ <div class="maskbar ponly"><span id="maskmsg"></span><button class="b p" id="maskbtn" data-a="reveal" type="button"></button></div>
+ <div id="ovbody">
  <div class="grid" id="stats"></div>
  <div class="card"><h2>Needs attention</h2><div id="attn"></div></div>
  <div class="card"><h2>Credit and loans</h2><div id="ov-credit"></div></div>
  <div class="card"><h2>Fines and tickets</h2><div id="ov-fines"></div></div>
+ </div>
 </section>
 
 <section id="p-calendar" class="hide">
- <div class="card"><h2>Add from an email</h2><p class="sub">Paste an appointment email. The form below fills in the title, date and time. Check it, then press Add.</p><label for="pastebox" class="sub">Email text</label><textarea id="pastebox" rows="4" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="Paste the email here"></textarea><div class="btns" style="margin-top:8px"><button class="b p" type="button" data-a="parseemail">Fill the form from this email</button></div><div class="msg" id="pastest"></div></div>
- <div class="card"><h2>Add an appointment or event</h2><div id="form-events"></div></div>
+ <div class="card ponly"><h2>Add from an email</h2><p class="sub">Paste an appointment email. The form below fills in the title, date and time. Check it, then press Add.</p><label for="pastebox" class="sub">Email text</label><textarea id="pastebox" rows="4" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="Paste the email here"></textarea><div class="btns" style="margin-top:8px"><button class="b p" type="button" data-a="parseemail">Fill the form from this email</button></div><div class="msg" id="pastest"></div></div>
+ <div class="card ponly"><h2>Add an appointment or event</h2><div id="form-events"></div></div>
  <div class="card"><div class="calh"><button class="b" data-a="prev">&larr; Prev</button><b id="calt"></b><span class="btns"><button class="b" data-a="todaycal">Today</button><button class="b" data-a="next">Next &rarr;</button></span></div><div class="cal" id="cal"></div></div>
  <div class="card"><h2 id="dayt"></h2><div id="dayl"></div></div>
  <div class="card"><h2>This month</h2><div id="monl"></div></div>
@@ -134,6 +142,17 @@ pre.mail{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:
   </form></div>
 </section>
 
+<section id="p-requests" class="hide">
+ <div class="card fonly"><h2>Ask for something</h2><p class="sub">Tell the parents what you need. They will see it in the Family Hub.</p>
+  <form id="rqf"><label>What do you need?<input id="rq-title" type="text" required maxlength="100" placeholder="e.g. Pick me up from the station"></label>
+  <label>Details<textarea id="rq-details" rows="3" maxlength="400" placeholder="Anything they should know"></textarea></label>
+  <label>Needed by<input id="rq-by" type="date"></label>
+  <div class="btns" style="margin-top:8px"><button class="b p" type="submit">Send request</button></div></form></div>
+ <div class="card"><h2 id="reqt">Requests</h2><div id="reql"></div></div>
+ <div class="card ponly"><h2>Family members with view access</h2><p class="sub">They can see the calendar and send task requests. They cannot see money, documents or contacts. Enter their Google email addresses, one per line. They must sign in with a Google account that uses that address.</p>
+  <label for="famemails" class="sub">Email addresses</label><textarea id="famemails" rows="3" placeholder="name@gmail.com"></textarea>
+  <div class="btns" style="margin-top:8px"><button class="b p" type="button" data-a="savefam">Save family list</button></div><div class="msg" id="famst"></div></div>
+</section>
 <section id="p-history" class="hide"><div class="card" id="hist"></div></section>
 </div></div>
 </main>
@@ -143,7 +162,9 @@ pre.mail{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
-const TABS=[['overview','🏠 Home'],['calendar','📅 Calendar'],['bills','💷 Bills'],['credit','💳 Credit'],['fines','🚗 Fines'],['renewals','🔁 Renewals'],['goals','🎯 Goals'],['chores','🧹 Chores'],['shopping','🛒 Shopping'],['contacts','📞 Contacts'],['documents','📄 Documents'],['home','💡 Smart home'],['plan','📈 Plan'],['reminders','🔔 Reminders'],['history','🧾 History']];
+let TABS=[['overview','🏠 Home'],['calendar','📅 Calendar'],['bills','💷 Bills'],['credit','💳 Credit'],['fines','🚗 Fines'],['renewals','🔁 Renewals'],['goals','🎯 Goals'],['chores','🧹 Chores'],['requests','📥 Requests'],['shopping','🛒 Shopping'],['contacts','📞 Contacts'],['documents','📄 Documents'],['home','💡 Smart home'],['plan','📈 Plan'],['reminders','🔔 Reminders'],['history','🧾 History']];
+const FAMILY_TABS=[['calendar','📅 Calendar'],['requests','✋ Request a task']];
+const PARENT_TABS=TABS;
 const KL={bill:'Bill',credit:'Credit',fine:'Fine',event:'Event',renewal:'Renewal',chore:'Chore'};
 const REC=[['once','One-off'],['weekly','Weekly'],['fortnightly','Every 2 weeks'],['monthly','Monthly'],['quarterly','Quarterly'],['yearly','Yearly']];
 const M={
@@ -160,7 +181,7 @@ const M={
  devices:{kind:'device',add:'Add device',fields:[{k:'name',l:'Device',t:'text',r:1,p:'e.g. Front door Ring'},{k:'room',l:'Room',t:'text'},{k:'type',l:'Type',t:'select',o:['Lights','Doorbell or camera','Alexa speaker','Heating','Lock','Plug','Other']},{k:'brand',l:'Brand',t:'text'},{k:'app',l:'Controlled with',t:'text',p:'Alexa app, Ring app'},{k:'notes',l:'Notes',t:'text'}]}
 };
 const DATA={bills:[],credit:[],fines:[],events:[],renewals:[],goals:[],chores:[],shopping:[],contacts:[],documents:[],devices:[]};
-let db=null,uid='anon',hist=[],S={income:0,sym:'£',emails:'',lead:7},tab='overview',edit={},names={};
+let masked=true,maskT=null,role='parent',reqs=[],famMail='',myEmail='';let db=null,uid='anon',hist=[],S={income:0,sym:'£',emails:'',lead:7},tab='overview',edit={},names={};
 const now=new Date();let cal={y:now.getFullYear(),m:now.getMonth()},selDay=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -279,10 +300,20 @@ function renderRem(){const m=mailText();$('#mailprev').textContent=m.count?m.tex
 function renderHist(){const K={credit:'Credit payment',fine:'Fine',bill:'Bill'};
  $('#hist').innerHTML=hist.length?hist.map(h=>`<div class="row"><div><b>${esc(h.name)}</b><br><small>${K[h.kind||'bill']||'Payment'} · paid by ${esc(names[h.by]||'a parent')}</small></div><div class="amt">${fmt(h.amount)}</div><div class="when">${h.paidOn?shortD(h.paidOn):''}</div></div>`).join(''):'<div class="empty">No payments recorded yet.</div>'}
 function render(){
- $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
- TABS.forEach(([k])=>$('#p-'+k).classList.toggle('hide',k!==tab));
+ const nNew=reqs.filter(r=>r.status==='new').length;
+ $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}${k==='requests'&&role==='parent'&&nNew?' ('+nNew+')':''}</button>`).join('');
+ document.querySelectorAll('main section[id^="p-"]').forEach(x=>x.classList.toggle('hide',x.id!=='p-'+tab));
+ applyMask();renderReq();
  $('#curtab').textContent='Menu: '+TABS.find(x=>x[0]===tab)[1];
  renderOverview();renderLists();renderMore();renderCal();renderPlan();renderRem();renderHist()}
+function applyMask(){const p=$('#p-overview');if(!p)return;p.classList.toggle('masked',masked);const b=$('#ovbody');if(masked)b.setAttribute('inert','');else b.removeAttribute('inert');
+ $('#maskmsg').textContent=masked?'🔒 Numbers are hidden':'🔓 Numbers are showing';$('#maskbtn').textContent=masked?'Show numbers':'Hide numbers'}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){masked=true;applyMask()}});
+const RQS={new:'Waiting',added:'Added to tasks',dismissed:'Not now'};
+function renderReq(){const el=$('#reql');if(!el)return;const list=[...reqs].sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+ $('#reqt').textContent=role==='parent'?'Requests from family':'Your requests';
+ el.innerHTML=list.length?list.map(r=>`<div class="row"><div><b>${esc(r.title)}</b>${r.details?'<br><small>'+esc(r.details)+'</small>':''}<br><small>${role==='parent'?esc(r.byName||r.byEmail||'Family')+' · ':''}${r.needBy?'needed by '+shortD(r.needBy)+' · ':''}<span class="chip">${esc(RQS[r.status]||r.status)}</span></small></div>${role==='parent'&&r.status==='new'?`<div class="btns"><button class="b p" data-a="req2chore" data-id="${esc(r.id)}">Add to chores</button><button class="b" data-a="reqdismiss" data-id="${esc(r.id)}">Not now</button></div>`:''}</div>`).join(''):'<div class="empty">No requests yet.</div>';
+ if(role==='parent'&&document.activeElement!==$('#famemails'))$('#famemails').value=famMail}
 
 /* forms */
 function formHtml(m){const d=M[m];return `<form data-m="${m}">`+d.fields.map(f=>`<label>${f.l}`+(f.t==='select'?`<select id="${m}-${f.k}">${f.o.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}">${esc(t)}</option>`}).join('')}</select>`:`<input id="${m}-${f.k}" type="${f.t}" ${f.t==='number'?'step="0.01" min="0"':''} ${f.r?'required':''} ${f.p?`placeholder="${esc(f.p)}"`:''}>`)+'</label>').join('')+`<label>&nbsp;<span class="btns"><button class="b p" type="submit" id="fs-${m}">${d.add}</button><button class="b hide" type="button" data-a="cancel" data-m="${m}" id="fx-${m}">Cancel</button></span></label></form>`}
@@ -291,13 +322,15 @@ function readForm(m){const o={};M[m].fields.forEach(f=>{const v=$('#'+m+'-'+f.k)
 function save(m){if(!db)return toast('Sign in to save');const d=readForm(m);
  safe(async()=>{if(edit[m])await db.doc(m+'/'+edit[m]).update(d);else{const x={...d,by:uid};if(m==='bills')x.paid=false;if(m==='chores'||m==='shopping')x.done=false;if(m==='goals'&&x.saved==null)x.saved=0;await db.collection(m).add(x)}resetForm(m);toast('Saved')})}
 
-document.addEventListener('submit',e=>{const f=e.target.closest('form[data-m]');if(f){e.preventDefault();save(f.dataset.m)}});
+document.addEventListener('submit',e=>{if(e.target.id==='rqf'){e.preventDefault();if(!db)return toast('Sign in first');const t=$('#rq-title').value.trim();if(!t)return;
+  safe(async()=>{await db.collection('requests').add({title:t,details:$('#rq-details').value.trim(),needBy:$('#rq-by').value||'',byEmail:myEmail,byName:$('#who').dataset.n||'',status:'new',createdAt:new Date().toISOString()});$('#rq-title').value='';$('#rq-details').value='';$('#rq-by').value='';toast('Request sent')});return}
+  const f=e.target.closest('form[data-m]');if(f){e.preventDefault();save(f.dataset.m)}});
 $('#sf').addEventListener('submit',e=>{e.preventDefault();if(!db)return toast('Sign in to save');
  safe(async()=>{await db.doc('settings/household').set({income:parseFloat($('#si').value)||0,sym:$('#sy').value||'£',emails:$('#se').value.trim(),lead:Math.max(1,Math.min(60,parseInt($('#sl').value)||7))});toast('Saved')})});
 
 const hist_add=(o)=>db.collection('history').add({...o,paidOn:today(),by:uid});
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-t],[data-a]');if(!el)return;
- if(el.dataset.t){tab=el.dataset.t;$('#nav').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');render();scrollTo({top:0});return}
+ if(el.dataset.t){tab=el.dataset.t;masked=true;clearTimeout(maskT);$('#nav').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');render();scrollTo({top:0});return}
  const a=el.dataset.a,m=el.dataset.m,id=el.dataset.id;
  if(a==='menu'){const o=$('#nav').classList.toggle('open');el.setAttribute('aria-expanded',String(o));return}
  if(a==='prev'||a==='next'){const d=new Date(cal.y,cal.m+(a==='next'?1:-1),1);cal={y:d.getFullYear(),m:d.getMonth()};selDay=null;renderCal();return}
@@ -307,6 +340,11 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-t],
  if(a==='parseemail'){const t=$('#pastebox').value;if(!t.trim()){$('#pastest').textContent='Paste an email first.';return}const r=parseAppt(t,'',new Date());
   $('#events-name').value=r.name;if(r.date)$('#events-date').value=r.date;$('#events-time').value=r.time;$('#events-type').value=r.type;$('#events-notes').value=r.notes;
   $('#pastest').textContent=r.date?'Filled in. Check the date and time, then press Add below.':'No date found. Fill in the date by hand, then press Add below.';$('#events-name').scrollIntoView({block:'center'});return}
+ if(a==='reveal'){masked=!masked;clearTimeout(maskT);if(!masked)maskT=setTimeout(()=>{masked=true;applyMask()},120000);applyMask();return}
+ if(a==='savefam'){if(!db)return;const em=[...new Set($('#famemails').value.toLowerCase().split(/[\s,;]+/).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))];
+  safe(async()=>{await db.doc('settings/family').set({emails:em});$('#famst').textContent=em.length?'Saved. '+em.length+' family member'+(em.length===1?'':'s')+' can view the calendar and send requests.':'Saved. No family access.';toast('Saved')});return}
+ if(a==='req2chore'){const r=reqs.find(x=>x.id===id);if(!r||!db)return;safe(async()=>{await db.collection('chores').add({name:r.title+(r.byName?' (asked by '+r.byName+')':''),who:'',dueDate:r.needBy||today(),rec:'once',done:false,by:uid});await db.doc('requests/'+id).update({status:'added'});toast('Added to chores')});return}
+ if(a==='reqdismiss'){if(!db)return;safe(()=>db.doc('requests/'+id).update({status:'dismissed'}));return}
  if(a==='copy'){const tx=mailText().text;try{await navigator.clipboard.writeText(tx);toast('Copied')}catch(x){const r=document.createRange();r.selectNodeContents($('#mailprev'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Select and copy the text')}return}
  if(a==='send'){sendMail();return}
  if(a==='clearbought'){if(!db)return;if(el.dataset.s){const gone=DATA.shopping.filter(s=>s.done);safe(async()=>{for(const s of gone)await db.doc('shopping/'+s.id).delete();toast('Cleared')})}else{el.dataset.s=1;el.textContent='Sure?';setTimeout(()=>{el.dataset.s='';el.textContent='Clear bought items'},2500)}return}
@@ -385,13 +423,27 @@ function parseAppt(text, subject, now){
 let started=false;
 function showLogin(msg){$('#login').hidden=false;$('#loginmsg').textContent=msg||''}
 function note(t){const n=$('#note');n.textContent=t;n.classList.remove('hide')}
-function start(u){
+async function detectRole(){const d=firebase.firestore();
+ try{await d.doc('settings/household').get({source:'server'});return'parent'}catch(e){if(e&&e.code==='unavailable')return'offline'}
+ try{await d.collection('events').limit(1).get({source:'server'});return'family'}catch(e){if(e&&e.code==='unavailable')return'offline'}
+ return null}
+async function start(u){
  if(started)return;started=true;
  db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
- uid=u.uid;
- db.doc('members/'+uid).set({name:u.displayName||u.email||'A parent',email:u.email||''}).catch(()=>{});
- $('#who').textContent=(u.displayName||u.email||'')+' · ';
- const err=e=>{if(e&&e.code==='permission-denied'){firebase.auth().signOut();started=false;showLogin('This Google account is not on the family list. Ask the owner to add it to the Firestore rules.')}else toast('Sync problem'+(e&&e.code?' ('+e.code+')':''))};
+ uid=u.uid;myEmail=u.email||'';
+ const r=await detectRole();
+ if(r==='offline'){started=false;showLogin('You are offline. Connect to the internet and reload.');return}
+ if(!r){started=false;firebase.auth().signOut();showLogin('This Google account is not on the family list. Ask a parent to add it.');return}
+ role=r;const nm=u.displayName||u.email||'';
+ $('#who').dataset.n=nm;$('#who').textContent=nm+(role==='family'?' (view only) · ':' · ');
+ const err=e=>{if(e&&e.code==='permission-denied'){toast('No access to that part')}else toast('Sync problem'+(e&&e.code?' ('+e.code+')':''))};
+ if(role==='family'){document.body.classList.add('ro');TABS=FAMILY_TABS;tab='calendar';
+  db.collection('events').onSnapshot(s=>{DATA.events=rows(s);render()},err);
+  db.collection('requests').where('byEmail','==',myEmail).onSnapshot(s=>{reqs=rows(s);render()},err);
+  render();return}
+ db.doc('members/'+uid).set({name:nm||'A parent',email:myEmail}).catch(()=>{});
+ db.doc('settings/family').onSnapshot(s=>{famMail=s.exists?((s.data().emails)||[]).join('\n'):'';renderReq()},err);
+ db.collection('requests').onSnapshot(s=>{reqs=rows(s);render()},err);
  Object.keys(DATA).forEach(c=>db.collection(c).onSnapshot(s=>{DATA[c]=rows(s);render()},err));
  db.collection('members').onSnapshot(s=>{s.docs.forEach(d=>names[d.id]=(d.data()||{}).name||'');render()},err);
  db.collection('history').orderBy('paidOn','desc').limit(100).onSnapshot(s=>{hist=rows(s);render()},err);
@@ -406,7 +458,7 @@ function init(){
  auth.getRedirectResult().catch(e=>showLogin('Sign in failed ('+(e.code||'error')+').'));
  auth.onAuthStateChanged(u=>{if(u){$('#login').hidden=true;start(u)}else{started=false;showLogin()}});
  $('#gbtn').onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(p);else showLogin('Sign in failed ('+(e.code||'error')+').')})};
- $('#out').onclick=()=>auth.signOut();
+ $('#out').onclick=()=>{masked=true;auth.signOut().then(()=>location.reload())};
 }
 init();
 </script>
